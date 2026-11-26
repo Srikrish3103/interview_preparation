@@ -18,19 +18,9 @@ Domain: a SaaS that tracks Kubernetes cost per tenant → cluster → namespace 
 | 8 | React, CSS, frontend TypeScript; system design, data architecture, microservices vs modular monolith | `apps/web/src/*`, `apps/web/src/styles.css`, **`docs/system-design.md`**, **`docs/practice-designs.md`** |
 
 ## Architecture
-```mermaid
-flowchart LR
-  Agent[K8s agent / React UI] --> API[Express API<br/>auth · validation · rate limit]
-  API -->|202 Accepted| Bus[(Kafka / SQS / RabbitMQ)]
-  API --> Mongo[(MongoDB raw events)]
-  API --> Redis[(Redis)]
-  API --> PG[(PostgreSQL + RLS)]
-  Bus --> Worker[Worker<br/>idempotent · retry · DLQ]
-  Worker --> Pricing[3rd-party pricing API]
-  Worker --> PG
-  Worker --> SNS[(costs.updated fan-out)]
-  API --> S3[(S3 reports)]
-```
+![K8s Cost Tracker architecture](docs/images/architecture.svg)
+
+Numbered steps follow one usage record from the client to the database; details in [`docs/system-design.md`](docs/system-design.md).
 
 ## Repo layout
 ```
