@@ -18,7 +18,7 @@ Domain: a SaaS that tracks Kubernetes cost per tenant → cluster → namespace 
 | 8 | React, CSS, frontend TypeScript; system design, data architecture, microservices vs modular monolith | `apps/web/src/*`, `apps/web/src/styles.css`, **`docs/system-design.md`**, **`docs/practice-designs.md`** |
 
 ## Architecture
-![K8s Cost Tracker architecture](docs/images/architecture.svg)
+![K8s Cost Tracker architecture](docs/images/architecture.png)
 
 Numbered steps follow one usage record from the client to the database; details in [`docs/system-design.md`](docs/system-design.md).
 
