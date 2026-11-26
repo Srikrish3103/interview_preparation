@@ -1,0 +1,94 @@
+# TOPIC: Plain AWS CloudFormation (what CDK generates under the hood).
+# Deploy:  aws cloudformation deploy --template-file messaging.yaml --stack-name cost-messaging --parameter-overrides Stage=dev
+# Same SQS + DLQ + SNS fan-out as the CDK stack, written by hand so you can read raw CFN.
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Cost tracker messaging - SQS work queue with DLQ, SNS fan-out topic
+
+Parameters:
+  Stage:
+    Type: String
+    AllowedValues: [dev, prod]
+    Default: dev
+  MaxReceiveCount:
+    Type: Number
+    Default: 5
+    Description: Deliveries before a message is moved to the DLQ
+
+Conditions:
+  IsProd: !Equals [!Ref Stage, prod]
+
+Resources:
+  MetricsDlq:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: !Sub metrics-ingested-dlq-${Stage}
+      MessageRetentionPeriod: 1209600 # 14 days
+      SqsManagedSseEnabled: true
+
+  MetricsQueue:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: !Sub metrics-ingested-${Stage}
+      VisibilityTimeout: 180
+      ReceiveMessageWaitTimeSeconds: 20 # long polling by default
+      SqsManagedSseEnabled: true
+      RedrivePolicy:
+        deadLetterTargetArn: !GetAtt MetricsDlq.Arn
+        maxReceiveCount: !Ref MaxReceiveCount
+
+  CostEventsTopic:
+    Type: AWS::SNS::Topic
+    Properties:
+      TopicName: !Sub cost-events-${Stage}
+
+  NotificationsQueue:
+    Type: AWS::SQS::Queue
+    Properties:
+      SqsManagedSseEnabled: true
+
+  NotificationsSubscription:
+    Type: AWS::SNS::Subscription
+    Properties:
+      TopicArn: !Ref CostEventsTopic
+      Protocol: sqs
+      Endpoint: !GetAtt NotificationsQueue.Arn
+      RawMessageDelivery: true
+
+  # SNS must be allowed to write into the SQS queue
+  NotificationsQueuePolicy:
+    Type: AWS::SQS::QueuePolicy
+    Properties:
+      Queues: [!Ref NotificationsQueue]
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: { Service: sns.amazonaws.com }
+            Action: sqs:SendMessage
+            Resource: !GetAtt NotificationsQueue.Arn
+            Condition:
+              ArnEquals: { 'aws:SourceArn': !Ref CostEventsTopic }
+
+  DlqAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmDescription: Messages in the DLQ - see docs/runbooks/dlq-not-empty.md
+      Namespace: AWS/SQS
+      MetricName: ApproximateNumberOfMessagesVisible
+      Dimensions: [{ Name: QueueName, Value: !GetAtt MetricsDlq.QueueName }]
+      Statistic: Maximum
+      Period: 60
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      ActionsEnabled: !If [IsProd, true, false]
+
+Outputs:
+  MetricsQueueUrl:
+    Value: !Ref MetricsQueue
+    Export: { Name: !Sub '${AWS::StackName}-MetricsQueueUrl' }
+  DlqUrl:
+    Value: !Ref MetricsDlq
+  CostEventsTopicArn:
+    Value: !Ref CostEventsTopic
