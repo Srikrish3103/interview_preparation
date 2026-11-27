@@ -5,17 +5,19 @@ Domain: a SaaS that tracks Kubernetes cost per tenant → cluster → namespace 
 
 > Read the code in the order of the 8-week plan below. Every file starts with a `TOPIC:` comment explaining what it teaches.
 
-## 8-week topic map → where it is in the code
-| Wk | Topics | Read these files |
-|---|---|---|
-| 1 | Node.js event loop, async/await, TypeScript, JS | `apps/backend/src/api/server.ts` (top-level await, graceful shutdown), `src/shared/retry.ts`, `src/config/env.ts`, `tsconfig.json` |
-| 2 | RESTful API design, validation, JWT/OAuth auth, OpenAPI, 3rd-party SDK integration | `src/api/app.ts`, `src/api/http.ts`, `src/modules/auth/*`, `src/api/openapi.ts` (served at `/docs`), `src/integrations/pricing.ts` (timeout + retry + circuit breaker + fallback), AWS SDK v3 in `src/messaging/sqs-bus.ts`, `src/storage/report-storage.ts` |
-| 3 | PostgreSQL schema, indexes, `EXPLAIN`, transactions, data modelling | `src/db/migrations/*.sql`, `src/db/pool.ts`, `src/modules/costs/costs.repository.ts`, **`docs/databases.md`** (measured 43.4 ms → 0.8 ms) |
-| 4 | Redis cache + rate limit, MongoDB, SQL vs NoSQL | `src/cache/cache.ts`, `src/cache/rate-limiter.ts`, `src/modules/raw-events/raw-event-store.ts`, `docs/databases.md` |
-| 5 | Multi-tenancy (RLS), SaaS design, SOLID, DRY | `001_init.sql` (RLS policies), `withTenant()` in `src/db/pool.ts`, `src/container.ts`, **`docs/multi-tenancy-and-security.md`**, **`docs/design-principles.md`** |
-| 6 | Event-driven, async processing, Kafka, SNS/SQS, RabbitMQ, retries, DLQ, idempotency | `src/messaging/*` (4 adapters), `src/worker/metrics-handler.ts`, `src/modules/metrics/*` (Idempotency-Key), **`docs/event-driven.md`** |
-| 7 | AWS Lambda, ECS/Fargate, S3, CloudFormation, Docker, GitHub Actions, logging, monitoring, incident triage | `infra/cdk/lib/cost-tracker-stack.ts`, `infra/cloudformation/messaging.yaml`, `src/lambda/sqs-handler.ts`, `apps/backend/Dockerfile`, `docker-compose.yml`, `../.github/workflows/node-backend-reference.yml`, `src/observability/*`, `docs/runbooks/*` |
-| 8 | React, CSS, frontend TypeScript; system design, data architecture, microservices vs modular monolith | `apps/web/src/*`, `apps/web/src/styles.css`, **`docs/system-design.md`**, **`docs/practice-designs.md`** |
+## 8-week topic map → technologies → where it is in the code
+| Wk | Topics | Technologies used | Read these files |
+|---|---|---|---|
+| 1 | Node.js event loop, async/await, TypeScript, JS | Node.js 22, TypeScript 7, tsx, ES modules (NodeNext), zod 3 (env validation) | `apps/backend/src/api/server.ts` (top-level await, graceful shutdown), `src/shared/retry.ts`, `src/config/env.ts`, `tsconfig.json` |
+| 2 | RESTful API design, validation, JWT/OAuth auth, OpenAPI, 3rd-party SDK integration | Express 4, zod 3, @asteasolutions/zod-to-openapi 7, swagger-ui-express 5, jsonwebtoken 9 (HS256), bcryptjs 3, helmet 8, cors, AWS SDK v3, native `fetch` + `AbortSignal.timeout` | `src/api/app.ts`, `src/api/http.ts`, `src/modules/auth/*`, `src/api/openapi.ts` (served at `/docs`), `src/integrations/pricing.ts` (timeout + retry + circuit breaker + fallback), AWS SDK v3 in `src/messaging/sqs-bus.ts`, `src/storage/report-storage.ts` |
+| 3 | PostgreSQL schema, indexes, `EXPLAIN`, transactions, data modelling | PostgreSQL 16, node-postgres (`pg` 8), plain SQL migrations, psql | `src/db/migrations/*.sql`, `src/db/pool.ts`, `src/modules/costs/costs.repository.ts`, **`docs/databases.md`** (measured 43.4 ms → 0.8 ms) |
+| 4 | Redis cache + rate limit, MongoDB, SQL vs NoSQL | Redis 7, ioredis 6, MongoDB 7, mongodb Node driver 7 | `src/cache/cache.ts`, `src/cache/rate-limiter.ts`, `src/modules/raw-events/raw-event-store.ts`, `docs/databases.md` |
+| 5 | Multi-tenancy (RLS), SaaS design, SOLID, DRY | PostgreSQL Row-Level Security (`CREATE POLICY`, `set_config`), JWT tenant claims, manual dependency injection | `001_init.sql` (RLS policies), `withTenant()` in `src/db/pool.ts`, `src/container.ts`, **`docs/multi-tenancy-and-security.md`**, **`docs/design-principles.md`** |
+| 6 | Event-driven, async processing, Kafka, SNS/SQS, RabbitMQ, retries, DLQ, idempotency | Apache Kafka 3.8 (KRaft) + kafkajs 2, AWS SQS + SNS (@aws-sdk/client-sqs, client-sns), RabbitMQ 3.13 + amqplib, LocalStack 3 | `src/messaging/*` (4 adapters), `src/worker/metrics-handler.ts`, `src/modules/metrics/*` (Idempotency-Key), **`docs/event-driven.md`** |
+| 7 | AWS Lambda, ECS/Fargate, S3, CloudFormation, Docker, GitHub Actions, logging, monitoring, incident triage | AWS CDK 2 (aws-cdk-lib), CloudFormation, Lambda (Node 22, ARM64), ECS Fargate, ALB, RDS, ElastiCache, S3, Secrets Manager, CloudWatch, esbuild, Docker + Docker Compose, nginx, GitHub Actions (OIDC), pino 10 + pino-http, prom-client 15 (Prometheus), cfn-lint, actionlint | `infra/cdk/lib/cost-tracker-stack.ts`, `infra/cloudformation/messaging.yaml`, `src/lambda/sqs-handler.ts`, `apps/backend/Dockerfile`, `docker-compose.yml`, `../.github/workflows/node-backend-reference.yml`, `src/observability/*`, `docs/runbooks/*` |
+| 8 | React, CSS, frontend TypeScript; system design, data architecture, microservices vs modular monolith | React 19, Vite 8, TypeScript, plain CSS (custom properties, grid, flexbox), React Testing Library, jsdom, Mermaid (diagrams) | `apps/web/src/*`, `apps/web/src/styles.css`, **`docs/system-design.md`**, **`docs/practice-designs.md`** |
+
+**Testing across all weeks:** Vitest 5, Supertest 7, React Testing Library 16, CDK `assertions`.
 
 ## Architecture
 ![K8s Cost Tracker architecture](docs/images/architecture.png)
