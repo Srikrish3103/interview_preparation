@@ -38,6 +38,8 @@ node-backend-reference/
 ├── apps/web/            React 19 + Vite + TypeScript dashboard (+ component tests)
 ├── infra/cdk/           AWS CDK: VPC, ECS Fargate, ALB, Lambda, SQS, SNS, RDS, ElastiCache, S3, alarms
 ├── infra/cdk-python/    Same AWS stack written in Python (CDK for Python), with tests
+├── ts-simple/           Simplified TypeScript examples, one file per topic (start here)
+├── docs/WALKTHROUGH.md  Plain-English guide to the full TypeScript backend
 ├── python-examples/     Python versions of the backend topics (retry, RLS, Kafka, SQS, RabbitMQ, Redis, Mongo, Lambda, JWT); see its README
 ├── infra/cloudformation raw CloudFormation template (messaging)
 ├── docker-compose.yml   every dependency locally
