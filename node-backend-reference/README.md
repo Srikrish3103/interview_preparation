@@ -37,6 +37,7 @@ node-backend-reference/
 │   └── tests/           unit + integration (real Postgres & Redis)
 ├── apps/web/            React 19 + Vite + TypeScript dashboard (+ component tests)
 ├── infra/cdk/           AWS CDK: VPC, ECS Fargate, ALB, Lambda, SQS, SNS, RDS, ElastiCache, S3, alarms
+├── infra/cdk-python/    Same AWS stack written in Python (CDK for Python), with tests
 ├── infra/cloudformation raw CloudFormation template (messaging)
 ├── docker-compose.yml   every dependency locally
 └── docs/                system design, databases, events, security, AWS/CI, runbooks, practice designs
