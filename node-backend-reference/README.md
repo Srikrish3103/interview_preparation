@@ -48,3 +48,22 @@ Dockerfile          container image
 2. What happens if the same job is sent twice? (idempotency)
 3. Why clear the cache after `create_note`? (cache invalidation)
 4. What would you change before production? (real database, Redis instead of memory, real secret from a secret manager, HTTPS, Postgres row-level security)
+
+## Full roadmap: components and where they live
+| Component (from the roadmap) | Small runnable example | Used in the app |
+|---|---|---|
+| Retry with backoff | `python-examples/01_retry_backoff.py` | `app/retry.py` |
+| Circuit breaker | `python-examples/02_circuit_breaker.py` | — |
+| Tenant isolation (Postgres RLS) | `python-examples/03_tenant_isolation_rls.py` | `app/db.py` (`WHERE tenant_id`) |
+| Idempotent consumer | `python-examples/04_idempotent_consumer.py` | `app/worker.py` |
+| Redis cache and rate limit | `python-examples/05_redis_cache_rate_limit.py` | `app/cache.py`, `app/rate_limit.py` |
+| Kafka producer and consumer | `python-examples/06_kafka_producer_consumer.py` | — |
+| AWS SQS and SNS | `python-examples/07_sqs_sns.py` | — |
+| RabbitMQ and dead-letter queue | `python-examples/08_rabbitmq_dlq.py` | — |
+| MongoDB raw events | `python-examples/09_mongo_raw_events.py` | — |
+| AWS Lambda SQS handler | `python-examples/10_lambda_sqs_handler.py` | `lambda/lambda_handler.py` |
+| JWT auth and validation | `python-examples/11_jwt_auth_validation.py` | `app/auth.py` |
+| AWS infrastructure as code (CDK) | `infra/cdk-python/cost_tracker_stack.py` | — |
+
+Run the examples: `cd python-examples && pip install -r requirements.txt && python -m pytest -q` (Kafka, Redis and Postgres tests skip if those services are not running).
+Infrastructure: `cd infra/cdk-python && pip install -r requirements.txt && python -m pytest -q`. The stack's Docker image comes from the root `Dockerfile`; the Lambda code comes from `lambda/`.
